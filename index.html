@@ -336,7 +336,7 @@ th.new{box-shadow:inset 0 3px 0 var(--new)}
       </span></div>
       <div class="mview" id="mview"></div>
       <nav class="tabbar">
-        <button class="tab on" data-mgo="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>Home</button>
+        <button class="tab on" data-mgo="hub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>Home</button>
         <button class="tab" data-toast="Health &amp; Safety — existing tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17a9 9 0 0 1 6-8.5V6h2v8h2V6h2v2.5a9 9 0 0 1 6 8.5zM2 18h20v2H2z"/></svg>Health &amp; Safety</button>
         <button class="tab" data-toast="Projects — existing tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 4h6V5H9z"/></svg>Projects</button>
         <button class="tab" data-toast="Profile — existing tab"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c.8-4.6 4.4-7.5 9-7.5s8.2 2.9 9 7.5z"/></svg>Profile</button>
@@ -345,7 +345,7 @@ th.new{box-shadow:inset 0 3px 0 var(--new)}
     <div class="notes">
       <h3>Weekly GA2 status</h3>
       <ol>
-        <li>Open <b>Inspection History</b> from Home. The first thing you see is the <b>Site</b> filter, set to All sites.</li>
+        <li>The app opens on <b>Inspection History</b>. The first thing you see is the <b>Site</b> filter, set to All sites.</li>
         <li>The tiles show how many machines are on site, and how many are <b style="color:#15803D">Completed</b>, <b style="color:#B45309">In progress</b> (live) or <b style="color:#B91C1C">Not done</b>. Tap a tile to filter by it.</li>
         <li>Machines are listed by site with their Plant ID and Owned / Hired. Tap one to see every GA2 it has had.</li>
         <li>The status resets on the first working day of each week.</li>
@@ -524,7 +524,7 @@ const EQS=[...new Set(LIFT.map(x=>x.eq))].map(eq=>{const recs=LIFT.filter(x=>x.e
   return{eq,recs,...EQ_META[eq],last:recs[0],nextTE:lastTE?new Date(lastTE.date.getTime()+182*DAY):null}});
 
 /* ---------- state ---------- */
-const S={mode:'mob',role:'full',route:{v:'hub'},f:{},page:1,drawer:null,m:{v:'home',tab:'plant',q:'',chip:'all',site:'all',own:'all',st:'all',share:false}};
+const S={mode:'mob',role:'full',route:{v:'hub'},f:{},page:1,drawer:null,m:{v:'hub',tab:'plant',q:'',chip:'all',site:'all',own:'all',st:'all',share:false}};
 const full=()=>S.role==='full';
 function go(v,extra={}){S.route={v,...extra};S.f={};S.page=1;closeDrawer();renderWeb();document.querySelector('.desk').scrollIntoView({block:'nearest'})}
 
@@ -717,7 +717,7 @@ function csv(kind){
 
 /* ---------- MOBILE ---------- */
 const M=S.m;
-function mHead(t,back){return `<div class="mhead"><button class="back" data-mgo="${back}" aria-label="Back">${I.back}</button><h4>${esc(t)}</h4></div>`}
+function mHead(t,back){return `<div class="mhead">${back?`<button class="back" data-mgo="${back}" aria-label="Back">${I.back}</button><h4>${esc(t)}</h4>`:`<h4 style="margin:0">${esc(t)}</h4>`}</div>`}
 function renderMob(){
   let h='';const v=M.v;
   if(v==='home'){h=`<div class="mscroll"><div class="logo-row">${LOGO}</div>
@@ -730,7 +730,7 @@ function renderMob(){
   else if(v==='hub'&&M.tab==='plant'){
     const base=boardRows(M.site,M.own,'all',M.q),c=counts(base),rows=boardRows(M.site,M.own,M.st,M.q),sites=M.site==='all'?SITES:[M.site];
     const tile=(k,cls,label,n)=>`<button class="mtile ${cls}${M.st===k?' on':''}" data-mst="${k}"><span class="n">${n}</span><b>${label}</b></button>`;
-    h=mHead('Inspection History','home')+`<div class="mscroll"><div class="mpad">
+    h=mHead('Inspection History')+`<div class="mscroll"><div class="mpad">
      <label class="msite"><span>Site</span><select id="msite"><option value="all">All sites</option>${SITES.map(x=>`<option${M.site===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
      <div class="mweek"><div><b>${weekLabel()}</b><span>Resets ${short(NEXT_RESET)} · first working day</span></div><span class="live"><i></i>Live</span></div>
      <div class="mtiles">${tile('all','navy','On site',c.all)}${tile('done','g','Completed',c.done)}${tile('prog','a','In progress',c.prog)}${tile('none','r','Not done',c.none)}</div>
@@ -743,7 +743,7 @@ function renderMob(){
   else if(v==='hub'){const q=M.q.toLowerCase();
     const list=M.tab==='plant'?PLANT.filter(m=>!q||[m.id,m.cat,m.model,m.pid].join(' ').toLowerCase().includes(q)).map(m=>{const g=GA2[m.id],l=g[0];return `<button class="acard" data-mgo="mplant" data-id="${m.id}"><span class="ai">${I.dig}</span><span class="at"><b>${m.id} · ${esc(m.cat)}</b><span>${esc(m.model)} · ${m.own}</span><span>Last GA2: ${l?short(l.date):'—'}</span></span><span class="cnt"><b>${g.length}</b><span>GA2s</span></span></button>`})
       :EQS.filter(e=>!q||e.eq.toLowerCase().includes(q)).map(e=>`<button class="acard" data-mgo="mlift" data-eq="${esc(e.eq)}"><span class="ai">${I.hook}</span><span class="at"><b>${esc(e.eq)}</b><span>${e.tag} · SWL ${e.swl}</span><span>Last: ${short(e.last.date)} · Safe ${e.last.safe}</span></span><span class="cnt"><b>${e.recs.length}</b><span>checks</span></span></button>`);
-    h=mHead('Inspection History','home')+`<div class="mscroll"><div class="mpad"><div class="mseg"><button class="${M.tab==='plant'?'on':''}" data-mtab="plant">Plant (GA2)</button><button class="${M.tab==='lift'?'on':''}" data-mtab="lift">Lifting</button></div>
+    h=mHead('Inspection History')+`<div class="mscroll"><div class="mpad"><div class="mseg"><button class="${M.tab==='plant'?'on':''}" data-mtab="plant">Plant (GA2)</button><button class="${M.tab==='lift'?'on':''}" data-mtab="lift">Lifting</button></div>
      <label class="msearch">${I.search}<input id="mq" placeholder="${M.tab==='plant'?'Search ID, model, category':'Search equipment'}" value="${esc(M.q)}"></label>
      <div class="msec">${M.tab==='plant'?'Plant machinery':'Lifting equipment'} · ${list.length}</div>${list.join('')||'<div class="mempty">No matches</div>'}</div></div>`}
   else if(v==='mplant'){const m=PLANT.find(x=>x.id==M.id),g=GA2[m.id],c=weekCells(m,13),defs=g.reduce((a,r)=>a+r.defects.length,0);
