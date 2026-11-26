@@ -1,0 +1,13 @@
+{
+  "name": "cowman-ga2-history",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cowman Civil Engineering - Inspection History (weekly GA2 status) mobile wireframe",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
